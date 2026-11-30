@@ -1,0 +1,2141 @@
+﻿// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\calcul\IOffreStrategy.java
+package tn.esprit.autoloc.autolocapi.calcul;
+
+public interface IOffreStrategy {
+    double calculer(double tarifJournalier);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\calcul\OffreLongueDuree.java
+package tn.esprit.autoloc.autolocapi.calcul;
+
+import org.springframework.stereotype.Component;
+
+@Component("longueDuree") // <-- minuscule
+public class OffreLongueDuree implements IOffreStrategy {
+    @Override
+    public double calculer(double tarifJournalier) {
+        return tarifJournalier * 0.75; // -25%
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\calcul\OffreStandard.java
+package tn.esprit.autoloc.autolocapi.calcul;
+
+import org.springframework.stereotype.Component;
+
+@Component("standard") // <-- minuscule
+public class OffreStandard implements IOffreStrategy {
+    @Override
+    public double calculer(double tarifJournalier) {
+        return tarifJournalier;
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\calcul\OffreWeekend.java
+package tn.esprit.autoloc.autolocapi.calcul;
+
+import org.springframework.stereotype.Component;
+
+@Component("weekend") // <-- minuscule
+public class OffreWeekend implements IOffreStrategy {
+    @Override
+    public double calculer(double tarifJournalier) {
+        return tarifJournalier * 0.80; // -20%
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\calcul\VehiculeOffre.java
+package tn.esprit.autoloc.autolocapi.calcul;
+
+public enum VehiculeOffre {
+    STANDARD,
+    WEEKEND,
+    LONGUE_DUREE
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Agence.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.Set;
+
+@Entity
+@Table(name = "agence")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Agence {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nom;
+
+    private String ville;
+
+    private String adresse;
+
+    private String telephone;
+    private Integer effectif;
+
+
+    @OneToMany(mappedBy = "agence", fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
+    @JsonIgnore
+    private Set<Vehicule> vehicules;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\CategorieVehicule.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+public enum CategorieVehicule {
+
+    CITADINE,
+    BERLINE,
+    SUV,
+    UTILITAIRE
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Client.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "client")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Client {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nom;
+
+    private String prenom;
+
+    private String email;
+
+    private String telephone;
+
+    private String numPermis;
+
+    private LocalDate dateInscription;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Contrat.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "contrat")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Contrat {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private LocalDate dateSignature;
+
+    private BigDecimal montantTotal;
+
+    private Boolean valide;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Employe.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "employe")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Employe {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nom;
+
+    private String prenom;
+
+    @Enumerated(EnumType.STRING)
+    private RoleEmploye role;
+
+    // === RELATION AVEC AGENCE ===
+    @ManyToOne
+    @JoinColumn(name = "agence_id")
+    @JsonIgnore // Pour Ã©viter les boucles infinies en JSON
+    private Agence agence;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Equipement.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "equipement")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Equipement {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String libelle;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Maintenance.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "maintenance")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Maintenance {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private LocalDate dateDebut;
+
+    private LocalDate dateFin;
+
+    private String description;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Paiement.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "paiement")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Paiement {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private BigDecimal montant;
+
+    private LocalDate datePaiement;
+
+    private String modePaiement;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Reservation.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "reservation")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Reservation {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private LocalDate dateDebut;
+
+    private LocalDate dateFin;
+
+    private String statut;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\RoleEmploye.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+public enum RoleEmploye {
+    AGENT,
+    MANAGER
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\StatutVehicule.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+public enum StatutVehicule {
+
+    DISPONIBLE,
+    LOUE,
+    MAINTENANCE
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\domain\Vehicule.java
+package tn.esprit.autoloc.autolocapi.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.math.*;
+import java.util.Collection;
+
+@Entity
+@Table(name = "vehicule")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Vehicule {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // J'ai modifiÃ© length = 20 en length = 50 ici
+    @Column(nullable = false, unique = true, length = 50)
+    private String immatriculation;
+
+    @Column(nullable = false, length = 50)
+    private String marque;
+
+    @Column(nullable = false, length = 50)
+    private String modele;
+
+    private Integer annee;
+
+    private String couleur;
+
+    private Integer kilometrage;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal prixParJour;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private StatutVehicule statut;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private CategorieVehicule categorie;
+
+    @ManyToOne
+    private Agence agence;
+
+    public Collection<Equipement> getEquipements() {
+        return java.util.List.of();
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IAgenceRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+
+public interface IAgenceRepository extends JpaRepository<Agence, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IClientRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Client;
+
+public interface IClientRepository extends JpaRepository<Client, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IContratRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
+
+public interface IContratRepository extends JpaRepository<Contrat, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IEmployeRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+
+public interface IEmployeRepository extends JpaRepository<Employe, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IEquipementRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+
+public interface IEquipementRepository extends JpaRepository<Equipement, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IMaintenanceRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+
+public interface IMaintenanceRepository extends JpaRepository<Maintenance, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IPaiementRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Paiement;
+
+public interface IPaiementRepository extends JpaRepository<Paiement, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IReservationRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
+
+public interface IReservationRepository extends JpaRepository<Reservation, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\repository\IVehiculeRepository.java
+package tn.esprit.autoloc.autolocapi.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+
+public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\AgenceServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.io.RapportFactory;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+
+import java.util.List;
+
+@Service
+@Primary
+public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService {
+
+    private final IVehiculeService vehiculeService;
+    private final RapportFactory rapportFactory;
+    private final IEmployeService employeService;
+
+    public AgenceServiceImpl(IAgenceRepository repository, IVehiculeService vehiculeService,
+                             RapportFactory rapportFactory, @Lazy IEmployeService employeService) {
+        super(repository);
+        this.vehiculeService = vehiculeService;
+        this.rapportFactory = rapportFactory;
+        this.employeService = employeService;
+    }
+
+    @Override
+    public boolean check(Agence agence, boolean isNew) {
+        return Utils.isNotEmpty(agence.getNom())
+                && Utils.isNotEmpty(agence.getTelephone());
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Agence";
+    }
+
+    @Override
+    protected Long getId(Agence entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Agence source, Agence target) {
+        target.setNom(source.getNom());
+        target.setVille(source.getVille());
+        target.setAdresse(source.getAdresse());
+        target.setTelephone(source.getTelephone());
+    }
+
+    // === CORRECTION S1186 ===
+    @Override
+    public boolean hasVehicles(Long id) {
+        throw new UnsupportedOperationException("La mÃ©thode hasVehicles n'est pas encore implÃ©mentÃ©e");
+    }
+
+    @Override
+    public String simuler(Long idAgence, int nbJours, VehiculeOffre offre) {
+        Agence agence = findById(idAgence);
+        double total = 0;
+        if (agence.getVehicules() != null) {
+            for (Vehicule vehicule : agence.getVehicules()) {
+                total += vehiculeService.calculTarif(vehicule, nbJours, offre);
+            }
+        }
+        return rapportFactory.getRapport().generer(agence, total);
+    }
+
+    @Override
+    @Transactional
+    public Agence ajouterEmployes(Long idAgence, List<Employe> employes) {
+        Agence agence = findById(idAgence);
+
+        for (Employe e : employes) {
+            e.setAgence(agence);
+            employeService.create(e);
+        }
+
+        agence.setEffectif(employes.size());
+        return repository.save(agence);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\BasicAgenceServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BasicAgenceServiceImpl implements IAgenceService {
+
+    private final IAgenceRepository repository;
+
+    @Override
+    public boolean check(Agence agence, boolean isNew) {
+        return Utils.isNotEmpty(agence.getNom())
+                && Utils.isNotEmpty(agence.getTelephone());
+    }
+
+    @Override
+    public Agence create(Agence agence) {
+        if (agence.getId() != null) {
+            throw new IllegalArgumentException("Identifiant non null !!!!!!");
+        }
+        if (!check(agence, true)) {
+            throw new IllegalArgumentException("Certains champs sont invalides !");
+        }
+        return repository.save(agence);
+    }
+
+    @Override
+    public Agence findById(Long id) {
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Agence", id.toString()));
+    }
+
+    @Override
+    public List<Agence> findAll() {
+        return repository.findAll();
+    }
+
+    @Override
+    public Agence update(Long id, Agence agence) {
+        Agence existing = findById(id);
+        if (!check(agence, false)) {
+            throw new IllegalArgumentException("Certains champs sont invalides !");
+        }
+        existing.setNom(agence.getNom());
+        existing.setVille(agence.getVille());
+        existing.setAdresse(agence.getAdresse());
+        existing.setTelephone(agence.getTelephone());
+        return repository.save(existing);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Agence", id.toString());
+        }
+        repository.deleteById(id);
+    }
+
+    // === CORRECTION S1186 ===
+    @Override
+    public boolean hasVehicles(Long id) {
+        throw new UnsupportedOperationException("La mÃ©thode hasVehicles n'est pas implÃ©mentÃ©e dans la version basique");
+    }
+
+    @Override
+    public String simuler(Long idAgence, int nbJours, VehiculeOffre offre) {
+        throw new UnsupportedOperationException("Non implÃ©mentÃ© dans la version basique");
+    }
+
+    // === CORRECTION S1186 ===
+    @Override
+    public Agence ajouterEmployes(Long idAgence, List<Employe> employes) {
+        throw new UnsupportedOperationException("La mÃ©thode ajouterEmployes n'est pas implÃ©mentÃ©e dans la version basique");
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\ClientServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.domain.Client;
+import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
+
+@Service
+public class ClientServiceImpl extends GenericServiceImpl<Client, Long> implements IClientService {
+
+    public ClientServiceImpl(IClientRepository repository) {
+        super(repository);
+    }
+
+    @Override
+    public boolean check(Client client, boolean isNew) {
+        return Utils.isNotEmpty(client.getNom())
+                && Utils.isNotEmpty(client.getEmail());
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Client";
+    }
+
+    @Override
+    protected Long getId(Client entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Client source, Client target) {
+        target.setNom(source.getNom());
+        target.setPrenom(source.getPrenom());
+        target.setEmail(source.getEmail());
+        target.setTelephone(source.getTelephone());
+        
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\ContratServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
+import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
+
+@Service
+public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implements IContratService {
+
+    public ContratServiceImpl(IContratRepository repository) {
+        super(repository);
+    }
+
+    @Override
+    public boolean check(Contrat contrat, boolean isNew) {
+        // On vÃ©rifie que les champs obligatoires ne sont pas nuls
+        return contrat.getDateSignature() != null
+                && contrat.getMontantTotal() != null
+                && contrat.getValide() != null;
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Contrat";
+    }
+
+    @Override
+    protected Long getId(Contrat entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Contrat source, Contrat target) {
+        // On copie tous les champs de l'entitÃ© source vers l'entitÃ© cible
+        target.setDateSignature(source.getDateSignature());
+        target.setMontantTotal(source.getMontantTotal());
+        target.setValide(source.getValide());
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\EmployeServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.repository.IEmployeRepository;
+
+@Service
+public class EmployeServiceImpl extends GenericServiceImpl<Employe, Long> implements IEmployeService {
+
+    public EmployeServiceImpl(IEmployeRepository repository) {
+        super(repository);
+    }
+
+    @Override
+    public boolean check(Employe employe, boolean isNew) { // <-- 'e' minuscule ici
+        return Utils.isNotEmpty(employe.getNom()); // <-- et ici
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Employe";
+    }
+
+    @Override
+    protected Long getId(Employe entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Employe source, Employe target) {
+        target.setNom(source.getNom());
+        target.setPrenom(source.getPrenom());
+        target.setRole(source.getRole());
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\EquipementServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
+
+@Service
+public class EquipementServiceImpl extends GenericServiceImpl<Equipement, Long> implements IEquipementService {
+
+    public EquipementServiceImpl(IEquipementRepository repository) {
+        super(repository);
+    }
+
+    @Override
+    public boolean check(Equipement equipement, boolean isNew) {
+        // On vÃ©rifie le champ "libelle" qui existe dans ton entitÃ©
+        return Utils.isNotEmpty(equipement.getLibelle());
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Equipement";
+    }
+
+    @Override
+    protected Long getId(Equipement entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Equipement source, Equipement target) {
+        // On copie uniquement le champ qui existe
+        target.setLibelle(source.getLibelle());
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\GenericServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.repository.JpaRepository;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+
+import java.util.List;
+
+@RequiredArgsConstructor
+public abstract class GenericServiceImpl<T, I> implements IGenericService<T, I> { // <-- ID devient I
+
+    protected final JpaRepository<T, I> repository;
+
+    protected abstract String getEntityName();
+
+    protected abstract I getId(T entity); // <-- ID devient I
+
+    protected abstract void setFields(T source, T target);
+
+    @Override
+    public T create(T entity) {
+        if (getId(entity) != null) {
+            throw new IllegalArgumentException("Identifiant non null !!!!!!");
+        }
+        if (!check(entity, true)) {
+            throw new IllegalArgumentException("Certains champs sont invalides !");
+        }
+        return repository.save(entity);
+    }
+
+    @Override
+    public T findById(I id) { // <-- ID devient I
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(getEntityName(), id.toString()));
+    }
+
+    @Override
+    public List<T> findAll() {
+        return repository.findAll();
+    }
+
+    @Override
+    public T update(I id, T entity) { // <-- ID devient I
+        T existing = findById(id);
+        if (!check(entity, false)) {
+            throw new IllegalArgumentException("Certains champs sont invalides !");
+        }
+        setFields(entity, existing);
+        return repository.save(existing);
+    }
+
+    @Override
+    public void deleteById(I id) { // <-- ID devient I
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(getEntityName(), id.toString());
+        }
+        repository.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IAgenceService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+
+import java.util.List;
+
+
+public interface IAgenceService extends IGenericService<Agence, Long> {
+
+    boolean hasVehicles(Long id);
+
+    String simuler(Long idAgence, int nombreJours, VehiculeOffre offre);
+    Agence ajouterEmployes(Long idAgence, List<Employe> employes);
+
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\ICheckGenericService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+public interface ICheckGenericService<T> { // <-- On enlÃ¨ve ", ID"
+
+    boolean check(T entity, boolean isNew);
+
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IClientService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Client;
+
+public interface IClientService extends IGenericService<Client, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IContratService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
+
+public interface IContratService extends IGenericService<Contrat, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IEmployeService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+
+public interface IEmployeService extends IGenericService<Employe, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IEquipementService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+
+public interface IEquipementService extends IGenericService<Equipement, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IGenericService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+public interface IGenericService<T, I> extends
+        IReadGenericService<T, I>,
+        IWriteGenericService<T, I>,
+        ICheckGenericService<T> { // <-- C'est ici qu'il faut enlever le ", I"
+    // ...
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IMaintenanceService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+
+public interface IMaintenanceService extends IGenericService<Maintenance, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IPaiementService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Paiement;
+
+public interface IPaiementService extends IReadGenericService<Paiement, Long> {
+
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IReadGenericService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import java.util.List;
+
+public interface IReadGenericService<T, I> {
+    T findById(I id);  // <-- I au lieu de ID
+    List<T> findAll();
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IReservationService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
+
+public interface IReservationService extends IGenericService<Reservation, Long> {
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IVehiculeService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+
+public interface IVehiculeService extends IGenericService<Vehicule, Long> {
+    double calculTarif(Vehicule vehicule, int nombreJours, VehiculeOffre offre);
+
+    Vehicule desaffecter(Long id);
+    Vehicule affecterAgence(Long idVehicule, Long idAgence);
+    Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\IWriteGenericService.java
+package tn.esprit.autoloc.autolocapi.service;
+
+public interface IWriteGenericService<T, I> {
+    T create(T entity);
+    T update(I id, T entity); // <-- I au lieu de ID
+    void deleteById(I id);    // <-- I au lieu de ID
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\MaintenanceServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
+
+@Service
+public class MaintenanceServiceImpl extends GenericServiceImpl<Maintenance, Long> implements IMaintenanceService {
+
+    public MaintenanceServiceImpl(IMaintenanceRepository repository) {
+        super(repository);
+    }
+
+    @Override
+    public boolean check(Maintenance maintenance, boolean isNew) {
+        return maintenance.getDateDebut() != null;
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Maintenance";
+    }
+
+    @Override
+    protected Long getId(Maintenance entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Maintenance source, Maintenance target) {
+        target.setDateDebut(source.getDateDebut());
+        target.setDescription(source.getDescription());
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\PaiementServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.domain.Paiement;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.repository.IPaiementRepository;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class PaiementServiceImpl implements IPaiementService {
+
+    private final IPaiementRepository repository;
+
+    @Override
+    public Paiement findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Paiement", id.toString()));
+    }
+
+    @Override
+    public List<Paiement> findAll() {
+        return repository.findAll();
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\ReservationServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+
+@Service
+public class ReservationServiceImpl extends GenericServiceImpl<Reservation, Long> implements IReservationService {
+
+    public ReservationServiceImpl(IReservationRepository repository) {
+        super(repository); // <-- Cast supprimÃ© ici
+    }
+
+    @Override
+    public boolean check(Reservation reservation, boolean isNew) {
+        return reservation.getDateDebut() != null
+                && reservation.getDateFin() != null;
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Reservation";
+    }
+
+    @Override
+    protected Long getId(Reservation entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Reservation source, Reservation target) {
+        target.setDateDebut(source.getDateDebut());
+        target.setDateFin(source.getDateFin());
+        target.setStatut(source.getStatut());
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\service\VehiculeServiceImpl.java
+package tn.esprit.autoloc.autolocapi.service;
+
+import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.autolocapi.Utils;
+import tn.esprit.autoloc.autolocapi.calcul.IOffreStrategy;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+
+import java.util.Map;
+
+@Service
+public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
+
+    private final IAgenceRepository agenceRepository;
+    private final Map<String, IOffreStrategy> strategies;
+
+    // Ce constructeur est correct
+    public VehiculeServiceImpl(IVehiculeRepository repository, IAgenceRepository agenceRepository, Map<String, IOffreStrategy> strategies) {
+        super(repository);
+        this.agenceRepository = agenceRepository;
+        this.strategies = strategies;
+    }
+
+    @Override
+    public boolean check(Vehicule vehicule, boolean isNew) {
+        return Utils.isNotEmpty(vehicule.getImmatriculation())
+                && Utils.isNotEmpty(vehicule.getMarque());
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Vehicule";
+    }
+
+    @Override
+    protected Long getId(Vehicule entity) {
+        return entity.getId();
+    }
+
+    @Override
+    protected void setFields(Vehicule source, Vehicule target) {
+        target.setImmatriculation(source.getImmatriculation());
+        target.setMarque(source.getMarque());
+        target.setModele(source.getModele());
+        target.setAnnee(source.getAnnee());
+        target.setCouleur(source.getCouleur());
+        target.setKilometrage(source.getKilometrage());
+        target.setPrixParJour(source.getPrixParJour());
+        target.setStatut(source.getStatut());
+        target.setCategorie(source.getCategorie());
+        target.setAgence(source.getAgence());
+    }
+
+    @Override
+    public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+        double tarifDeBase = vehicule.getPrixParJour().doubleValue();
+        IOffreStrategy strategy = strategies.get(offre.name());
+        double tarifReduit = strategy.calculer(tarifDeBase);
+        double total = tarifReduit * nbJours;
+
+        if (offre == VehiculeOffre.LONGUE_DUREE && total > 2000) {
+            total *= 0.95;
+        }
+        return total;
+    }
+
+    @Override
+    public Vehicule desaffecter(Long id) {
+        Vehicule vehicule = findById(id);
+        vehicule.setAgence(null);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule affecterAgence(Long idVehicule, Long idAgence) {
+        Vehicule v = findById(idVehicule);
+        Agence a = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence.toString()));
+        v.setAgence(a);
+        return repository.save(v);
+    }
+
+    @Override
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        return null;
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\ErrorResponse.java
+package tn.esprit.autoloc.autolocapi.web;
+
+import java.time.LocalDateTime;
+
+public record ErrorResponse(
+        LocalDateTime timestamp,
+        int status,
+        String error,
+        String message,
+        String path
+) {}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\GlobalExceptionHandler.java
+package tn.esprit.autoloc.autolocapi.web;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException; // <-- AJOUTÃ‰
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import jakarta.servlet.http.HttpServletRequest;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.HashMap; // <-- AJOUTÃ‰
+import java.util.Map;     // <-- AJOUTÃ‰
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZoneId.of("UTC")),
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
+            IllegalArgumentException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZoneId.of("UTC")),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGeneralException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZoneId.of("UTC")),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "Internal Server Error",
+                "Une erreur interne est survenue.",
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    // === GESTION DES ERREURS DE VALIDATION (@Valid) ===
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
+        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\OpenApiConfig.java
+package tn.esprit.autoloc.autolocapi.web;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class OpenApiConfig {
+
+    @Bean
+    public OpenAPI autolocOpenApi() {
+        return new OpenAPI().info(new Info()
+                .title("AutoLoc API")
+                .description("API REST de gestion de location de vÃ©hicules")
+                .version("1.0.0"));
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\AgenceController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.service.IAgenceService;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
+
+import java.util.List;
+
+@Tag(name = "Agences", description = "Gestion des agences de location")
+@RestController
+@RequestMapping("/agences")
+@RequiredArgsConstructor
+public class AgenceController {
+
+    private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper; // <-- Injection du Mapper
+
+    @Operation(summary = "Lister toutes les agences")
+    @GetMapping
+    public List<AgenceDTO> findAll() { // <-- Liste de DTO
+        List<Agence> agences = agenceService.findAll();
+        return agenceMapper.toDTOList(agences); // <-- Utilisation du Mapper
+    }
+
+    @Operation(summary = "Consulter une agence par son ID")
+    @ApiResponse(responseCode = "200", description = "Agence trouvÃ©e")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @GetMapping("/{id}")
+    public AgenceDTO findById(@Parameter(description = "ID de l'agence") @PathVariable Long id) { // <-- DTO
+        Agence agence = agenceService.findById(id);
+        return agenceMapper.toDTO(agence); // <-- Utilisation du Mapper
+    }
+
+    @Operation(summary = "CrÃ©er une nouvelle agence")
+    @ApiResponse(responseCode = "201", description = "Agence crÃ©Ã©e")
+    @ApiResponse(responseCode = "400", description = "DonnÃ©es invalides")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO agenceDTO) { // <-- DTO en paramÃ¨tre et en retour
+        Agence agence = agenceMapper.fromDTO(agenceDTO);
+        Agence created = agenceService.create(agence);
+        return agenceMapper.toDTO(created);
+    }
+
+    @Operation(summary = "Modifier une agence existante")
+    @ApiResponse(responseCode = "200", description = "Agence modifiÃ©e")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @ApiResponse(responseCode = "400", description = "DonnÃ©es invalides")
+    @PutMapping("/{id}")
+    public AgenceDTO update(@Parameter(description = "ID de l'agence") @PathVariable Long id,@Valid @RequestBody AgenceDTO agenceDTO) {
+        Agence agence = agenceMapper.fromDTO(agenceDTO);
+        Agence updated = agenceService.update(id, agence);
+        return agenceMapper.toDTO(updated);
+    }
+
+    @Operation(summary = "Supprimer une agence")
+    @ApiResponse(responseCode = "204", description = "Agence supprimÃ©e")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@Parameter(description = "ID de l'agence") @PathVariable Long id) {
+        agenceService.deleteById(id);
+    }
+
+    @GetMapping("/{id}/simuler")
+    public String simuler(
+            @PathVariable Long id,
+            @RequestParam int nombreJours,
+            @RequestParam VehiculeOffre offre) {
+        return agenceService.simuler(id, nombreJours, offre);
+    }
+
+    @PostMapping("/{id}/employes")
+    public AgenceDTO ajouterEmployes(@PathVariable Long id, @RequestBody List<Employe> employes) {
+        Agence agence = agenceService.ajouterEmployes(id, employes);
+        return agenceMapper.toDTO(agence);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\ClientController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Client;
+import tn.esprit.autoloc.autolocapi.service.IClientService;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/clients")
+@RequiredArgsConstructor
+public class ClientController {
+
+    private final IClientService clientService;
+    private final ClientMapper clientMapper;
+
+    @GetMapping
+    public List<ClientDTO> findAll() {
+        List<Client> clients = clientService.findAll();
+        return clientMapper.toDTOList(clients);
+    }
+
+    @GetMapping("/{id}")
+    public ClientDTO findById(@PathVariable Long id) {
+        Client client = clientService.findById(id);
+        return clientMapper.toDTO(client);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ClientDTO create(@Valid @RequestBody ClientDTO clientDTO) {
+        Client client = clientMapper.fromDTO(clientDTO);
+        Client created = clientService.create(client);
+        return clientMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public ClientDTO update(@PathVariable Long id,@Valid @RequestBody ClientDTO clientDTO) {
+        Client client = clientMapper.fromDTO(clientDTO);
+        Client updated = clientService.update(id, client);
+        return clientMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        clientService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\ContratController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
+import tn.esprit.autoloc.autolocapi.service.IContratService;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/contrats")
+@RequiredArgsConstructor
+public class ContratController {
+
+    private final IContratService contratService;
+    private final ContratMapper contratMapper;
+
+    @GetMapping
+    public List<ContratDTO> findAll() {
+        List<Contrat> contrats = contratService.findAll();
+        return contratMapper.toDTOList(contrats);
+    }
+
+    @GetMapping("/{id}")
+    public ContratDTO findById(@PathVariable Long id) {
+        Contrat contrat = contratService.findById(id);
+        return contratMapper.toDTO(contrat);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContratDTO create( @Valid @RequestBody ContratDTO contratDTO) {
+        Contrat contrat = contratMapper.fromDTO(contratDTO);
+        Contrat created = contratService.create(contrat);
+        return contratMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public ContratDTO update(@PathVariable Long id, @Valid @RequestBody ContratDTO contratDTO) {
+        Contrat contrat = contratMapper.fromDTO(contratDTO);
+        Contrat updated = contratService.update(id, contrat);
+        return contratMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        contratService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\EmployeeController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.service.IEmployeService;
+import tn.esprit.autoloc.autolocapi.web.dto.EmployeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.EmployeMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/employes")
+@RequiredArgsConstructor
+class EmployeController { // <-- J'ai mis public
+
+    private final IEmployeService employeService;
+    private final EmployeMapper employeMapper;
+
+    @GetMapping
+    public List<EmployeDTO> findAll() {
+        List<Employe> employes = employeService.findAll();
+        return employeMapper.toDTOList(employes);
+    }
+
+    @GetMapping("/{id}")
+    public EmployeDTO findById(@PathVariable Long id) {
+        Employe employe = employeService.findById(id);
+        return employeMapper.toDTO(employe);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EmployeDTO create( @Valid @RequestBody EmployeDTO employeDTO) {
+        Employe employe = employeMapper.fromDTO(employeDTO);
+        Employe created = employeService.create(employe);
+        return employeMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public EmployeDTO update(@PathVariable Long id,@Valid @RequestBody EmployeDTO employeDTO) {
+        Employe employe = employeMapper.fromDTO(employeDTO);
+        Employe updated = employeService.update(id, employe);
+        return employeMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        employeService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\EquipementController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import tn.esprit.autoloc.autolocapi.service.IEquipementService;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/equipements")
+@RequiredArgsConstructor
+public class EquipementController {
+
+    private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
+
+    @GetMapping
+    public List<EquipementDTO> findAll() {
+        List<Equipement> equipements = equipementService.findAll();
+        return equipementMapper.toDTOList(equipements);
+    }
+
+    @GetMapping("/{id}")
+    public EquipementDTO findById(@PathVariable Long id) {
+        Equipement equipement = equipementService.findById(id);
+        return equipementMapper.toDTO(equipement);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EquipementDTO create(@Valid @RequestBody EquipementDTO equipementDTO) {
+        Equipement equipement = equipementMapper.fromDTO(equipementDTO);
+        Equipement created = equipementService.create(equipement);
+        return equipementMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public EquipementDTO update(@PathVariable Long id,@Valid @RequestBody EquipementDTO equipementDTO) {
+        Equipement equipement = equipementMapper.fromDTO(equipementDTO);
+        Equipement updated = equipementService.update(id, equipement);
+        return equipementMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        equipementService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\MaintenanceController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+import tn.esprit.autoloc.autolocapi.service.IMaintenanceService;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/maintenances")
+@RequiredArgsConstructor
+public class MaintenanceController {
+
+    private final IMaintenanceService maintenanceService;
+    private final MaintenanceMapper maintenanceMapper;
+
+    @GetMapping
+    public List<MaintenanceDTO> findAll() {
+        List<Maintenance> maintenances = maintenanceService.findAll();
+        return maintenanceMapper.toDTOList(maintenances);
+    }
+
+    @GetMapping("/{id}")
+    public MaintenanceDTO findById(@PathVariable Long id) {
+        Maintenance maintenance = maintenanceService.findById(id);
+        return maintenanceMapper.toDTO(maintenance);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MaintenanceDTO create(@Valid@RequestBody MaintenanceDTO maintenanceDTO) {
+        Maintenance maintenance = maintenanceMapper.fromDTO(maintenanceDTO);
+        Maintenance created = maintenanceService.create(maintenance);
+        return maintenanceMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public MaintenanceDTO update(@PathVariable Long id,@Valid @RequestBody MaintenanceDTO maintenanceDTO) {
+        Maintenance maintenance = maintenanceMapper.fromDTO(maintenanceDTO);
+        Maintenance updated = maintenanceService.update(id, maintenance);
+        return maintenanceMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        maintenanceService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\PaiementController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.autoloc.autolocapi.domain.Paiement;
+import tn.esprit.autoloc.autolocapi.service.IPaiementService;
+import tn.esprit.autoloc.autolocapi.web.dto.PaiementDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.PaiementMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/paiements")
+@RequiredArgsConstructor
+public class PaiementController {
+
+    private final IPaiementService paiementService;
+    private final PaiementMapper paiementMapper;
+
+    @GetMapping
+    public List<PaiementDTO> findAll() {
+        List<Paiement> paiements = paiementService.findAll();
+        return paiementMapper.toDTOList(paiements);
+    }
+
+    @GetMapping("/{id}")
+    public PaiementDTO findById(@PathVariable Long id) {
+        Paiement paiement = paiementService.findById(id);
+        return paiementMapper.toDTO(paiement);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\ReservationController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import tn.esprit.autoloc.autolocapi.service.IReservationService;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/reservations")
+@RequiredArgsConstructor
+public class ReservationController {
+
+    private final IReservationService reservationService;
+    private final ReservationMapper reservationMapper;
+
+    @GetMapping
+    public List<ReservationDTO> findAll() {
+        List<Reservation> reservations = reservationService.findAll();
+        return reservationMapper.toDTOList(reservations);
+    }
+
+    @GetMapping("/{id}")
+    public ReservationDTO findById(@PathVariable Long id) {
+        Reservation reservation = reservationService.findById(id);
+        return reservationMapper.toDTO(reservation);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationDTO create( @Valid @RequestBody ReservationDTO reservationDTO) {
+        Reservation reservation = reservationMapper.fromDTO(reservationDTO);
+        Reservation created = reservationService.create(reservation);
+        return reservationMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public ReservationDTO update(@PathVariable Long id,@Valid @RequestBody ReservationDTO reservationDTO) {
+        Reservation reservation = reservationMapper.fromDTO(reservationDTO);
+        Reservation updated = reservationService.update(id, reservation);
+        return reservationMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        reservationService.deleteById(id);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\controller\VehiculeController.java
+package tn.esprit.autoloc.autolocapi.web.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeMapper;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/vehicules")
+@RequiredArgsConstructor
+public class VehiculeController {
+
+    private final IVehiculeService vehiculeService;
+    private final VehiculeMapper vehiculeMapper; // <-- Injection du Mapper
+
+    @GetMapping
+    public List<VehiculeDTO> findAll() { // <-- Liste de DTO
+        List<Vehicule> vehicules = vehiculeService.findAll();
+        return vehiculeMapper.toDTOList(vehicules);
+    }
+
+    @GetMapping("/{id}")
+    public VehiculeDTO findById(@PathVariable Long id) { // <-- DTO
+        Vehicule vehicule = vehiculeService.findById(id);
+        return vehiculeMapper.toDTO(vehicule);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO vehiculeDTO) { // <-- DTO en entrÃ©e et sortie
+        Vehicule vehicule = vehiculeMapper.fromDTO(vehiculeDTO);
+        Vehicule created = vehiculeService.create(vehicule);
+        return vehiculeMapper.toDTO(created);
+    }
+
+    @PutMapping("/{id}")
+    public VehiculeDTO update(@PathVariable Long id,@Valid @RequestBody VehiculeDTO vehiculeDTO) { // <-- DTO
+        Vehicule vehicule = vehiculeMapper.fromDTO(vehiculeDTO);
+        Vehicule updated = vehiculeService.update(id, vehicule);
+        return vehiculeMapper.toDTO(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable Long id) {
+        vehiculeService.deleteById(id);
+    }
+
+    @PutMapping("/desaffecter/{id}")
+    public VehiculeDTO desaffecter(@PathVariable Long id) { // <-- DTO
+        Vehicule vehicule = vehiculeService.desaffecter(id);
+        return vehiculeMapper.toDTO(vehicule);
+    }
+
+    @PutMapping("/{idVehicule}/agence/{idAgence}")
+    public VehiculeDTO affecter(@PathVariable Long idVehicule, @PathVariable Long idAgence) { // <-- DTO
+        Vehicule vehicule = vehiculeService.affecterAgence(idVehicule, idAgence);
+        return vehiculeMapper.toDTO(vehicule);
+    }
+
+    @PutMapping("/{idVehicule}/equipement/{idEquipement}")
+    public VehiculeDTO affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) { // <-- DTO
+        Vehicule vehicule = vehiculeService.affecterEquipement(idVehicule, idEquipement);
+        return vehiculeMapper.toDTO(vehicule);
+    }
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\AgenceDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AgenceDTO {
+    private Long id;
+
+    @NotBlank(message = "Le nom est obligatoire")
+    private String nom;
+
+    @NotBlank(message = "La ville est obligatoire")
+    private String ville;
+
+    @NotBlank(message = "L'adresse est obligatoire")
+    private String adresse;
+
+    @NotBlank(message = "Le tÃ©lÃ©phone est obligatoire")
+    @Size(min = 8, max = 8, message = "Le tÃ©lÃ©phone doit contenir 8 chiffres")
+    private String telephone;
+
+    private Integer effectif;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\AgenceMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface AgenceMapper {
+
+    // Convertit une entitÃ© Agence en AgenceDTO
+    AgenceDTO toDTO(Agence agence);
+
+    // Convertit un AgenceDTO en entitÃ© Agence
+    Agence fromDTO(AgenceDTO agenceDTO);
+
+    // Convertit une liste d'Agences en liste d'AgenceDTO
+    List<AgenceDTO> toDTOList(List<Agence> agences);
+    List<Agence> fromDTOList(List<AgenceDTO> agencesDTO);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ClientDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ClientDTO {
+    private Long id;
+
+    @NotBlank(message = "Le nom est obligatoire")
+    private String nom;
+
+    private String prenom;
+
+    @NotBlank(message = "L'email est obligatoire")
+    @Email(message = "L'email doit Ãªtre valide")
+    private String email;
+
+    private String telephone;
+    private String adresse;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ClientMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Client;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface ClientMapper {
+    ClientDTO toDTO(Client client);
+    Client fromDTO(ClientDTO clientDTO);
+    List<ClientDTO> toDTOList(List<Client> clients);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ContratDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ContratDTO {
+    private Long id;
+
+    @NotNull(message = "La date de signature est obligatoire")
+    private LocalDate dateSignature;
+
+    @NotNull(message = "Le montant total est obligatoire")
+    private BigDecimal montantTotal;
+
+    private Boolean valide;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ContratMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface ContratMapper {
+    ContratDTO toDTO(Contrat contrat);
+    Contrat fromDTO(ContratDTO contratDTO);
+    List<ContratDTO> toDTOList(List<Contrat> contrats);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\EmployeDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class EmployeDTO {
+    private Long id;
+
+    @NotBlank(message = "Le nom est obligatoire")
+    private String nom;
+
+    private String prenom;
+    private String role;
+    private Long agenceId;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\EmployeMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import tn.esprit.autoloc.autolocapi.domain.Employe;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface EmployeMapper {
+
+    @Mapping(source = "agence.id", target = "agenceId")
+    EmployeDTO toDTO(Employe employe);
+
+    @Mapping(target = "agence", ignore = true)
+    Employe fromDTO(EmployeDTO employeDTO);
+
+    List<EmployeDTO> toDTOList(List<Employe> employes);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\EquipementDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class EquipementDTO {
+    private Long id;
+
+    @NotBlank(message = "Le libellÃ© est obligatoire")
+    private String libelle;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\EquipementMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface EquipementMapper {
+    EquipementDTO toDTO(Equipement equipement);
+    Equipement fromDTO(EquipementDTO equipementDTO);
+    List<EquipementDTO> toDTOList(List<Equipement> equipements);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\MaintenanceDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class MaintenanceDTO {
+    private Long id;
+
+    @NotNull(message = "La date de maintenance est obligatoire")
+    private LocalDate dateMaintenance;
+
+    private String description;
+    private Double cout;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\MaintenanceMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface MaintenanceMapper {
+    MaintenanceDTO toDTO(Maintenance maintenance);
+    Maintenance fromDTO(MaintenanceDTO maintenanceDTO);
+    List<MaintenanceDTO> toDTOList(List<Maintenance> maintenances);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\PaiementDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PaiementDTO {
+    private Long id;
+    private BigDecimal montant;
+    private LocalDate datePaiement;
+    private String modePaiement;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\PaiementMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Paiement;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface PaiementMapper {
+    PaiementDTO toDTO(Paiement paiement);
+    List<PaiementDTO> toDTOList(List<Paiement> paiements);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ReservationDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReservationDTO {
+    private Long id;
+
+    @NotNull(message = "La date de dÃ©but est obligatoire")
+    private LocalDate dateDebut;
+
+    @NotNull(message = "La date de fin est obligatoire")
+    private LocalDate dateFin;
+
+    private BigDecimal montantTotal;
+    private String statut;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\ReservationMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface ReservationMapper {
+    ReservationDTO toDTO(Reservation reservation);
+    Reservation fromDTO(ReservationDTO reservationDTO);
+    List<ReservationDTO> toDTOList(List<Reservation> reservations);
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\VehiculeDTO.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VehiculeDTO {
+    private Long id;
+
+    @NotBlank(message = "L'immatriculation est obligatoire")
+    @Size(max = 20, message = "L'immatriculation ne doit pas dÃ©passer 20 caractÃ¨res")
+    private String immatriculation;
+
+    @NotBlank(message = "La marque est obligatoire")
+    private String marque;
+
+    @NotNull(message = "Le prix par jour est obligatoire")
+    @Positive(message = "Le prix doit Ãªtre positif")
+    private BigDecimal prixParJour;
+
+    private String modele;
+    private Integer annee;
+    private String couleur;
+    private Integer kilometrage;
+    private String statut;
+    private String categorie;
+    private Long agenceId;
+}
+// ===== FILE: C:\Users\ASUS\Desktop\AutoLoc-main\src\main\java\tn\esprit\autoloc\autolocapi\web\dto\VehiculeMapper.java
+package tn.esprit.autoloc.autolocapi.web.dto;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface VehiculeMapper {
+
+    @Mapping(source = "agence.id", target = "agenceId")
+    VehiculeDTO toDTO(Vehicule vehicule);
+
+    @Mapping(target = "agence", ignore = true) // L'agence sera gÃ©rÃ©e par le service
+    Vehicule fromDTO(VehiculeDTO vehiculeDTO);
+
+    List<VehiculeDTO> toDTOList(List<Vehicule> vehicules);
+}
